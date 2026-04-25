@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>慢病用药小管家</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4A90E2',
+                        secondary: '#6BBBF7',
+                        neutral: '#F8F9FA',
+                        success: '#28A745',
+                        warning: '#FFC107',
+                        danger: '#DC3545',
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-neutral text-gray-800 min-h-screen">
+
+<header class="bg-primary text-white fixed top-0 w-full z-50 shadow">
+    <div class="px-4 py-4 flex justify-between items-center">
+        <h1 class="text-xl font-bold"><i class="fa fa-heart mr-2"></i>慢病用药小管家</h1>
+        <button id="helpBtn"><i class="fa fa-question-circle text-xl"></i></button>
+    </div>
+</header>
+
+<main class="px-4 pt-24 pb-20">
+    <div id="pages">
+        <!-- 首页 -->
+        <div id="homePage" class="page block">
+            <h2 class="text-lg font-bold mb-3">今日概览</h2>
+            <div class="bg-white rounded-2xl p-4 shadow mb-4">
+                <div class="flex justify-between mb-2">
+                    <h3 class="font-bold"><i class="fa fa-bell text-primary mr-1"></i>今日待服药</h3>
+                    <span id="todayMedicineCount" class="bg-warning text-white px-2 rounded-full text-xs">0</span>
+                </div>
+                <div id="todayMedicineList" class="text-gray-500 text-center py-2">暂无用药</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow mb-4">
+                <div class="flex justify-between mb-2">
+                    <h3 class="font-bold"><i class="fa fa-calendar-check-o text-primary mr-1"></i>待复诊</h3>
+                    <span id="visitCount" class="bg-warning text-white px-2 rounded-full text-xs">0</span>
+                </div>
+                <div id="visitList" class="text-gray-500 text-center py-2">暂无记录</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow">
+                <h3 class="font-bold mb-2"><i class="fa fa-lightbulb-o text-warning mr-1"></i>健康小贴士</h3>
+                <p class="text-gray-700 leading-relaxed text-sm">1. 降压药定时服用，不可擅自停药。<br>2. 降糖药按医嘱饭前/饭后服用。<br>3. 定期复诊，及时调整用药。</p>
+            </div>
+        </div>
+
+        <!-- 我的用药 -->
+        <div id="medicinePage" class="page hidden">
+            <h2 class="text-lg font-bold mb-3">我的用药</h2>
+            <button id="addMedicineBtn" class="w-full bg-primary text-white py-3 rounded-xl font-bold mb-4">
+                <i class="fa fa-plus mr-1"></i>添加药品
+            </button>
+            <div id="medicineList" class="text-gray-500 text-center py-4">暂无药品</div>
+        </div>
+
+        <!-- 复诊续方 -->
+        <div id="visitPage" class="page hidden">
+            <h2 class="text-lg font-bold mb-3">复诊续方</h2>
+            <button id="addVisitBtn" class="w-full bg-primary text-white py-3 rounded-xl font-bold mb-4">
+                <i class="fa fa-plus mr-1"></i>添加复诊
+            </button>
+            <div id="visitRecordList" class="text-gray-500 text-center py-4">暂无记录</div>
+        </div>
+
+        <!-- 用药日历 -->
+        <div id="calendarPage" class="page hidden">
+            <h2 class="text-lg font-bold mb-3">用药日历</h2>
+            <div class="bg-white rounded-2xl p-4 shadow mb-4">
+                <input type="date" id="recordDate" class="w-full p-2 border rounded-lg mb-2">
+                <button id="checkRecordBtn" class="w-full bg-secondary text-white py-2 rounded-lg">查询记录</button>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow">
+                <h3 class="font-bold mb-2">服药记录</h3>
+                <div id="recordResult" class="text-center text-gray-500">请选择日期</div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- 底部导航 -->
+<footer class="fixed bottom-0 w-full bg-white border-t">
+    <div class="grid grid-cols-4 h-14">
+        <button data-page="homePage" class="nav-btn flex flex-col items-center justify-center text-primary">
+            <i class="fa fa-home"></i><span class="text-xs mt-1">首页</span>
+        </button>
+        <button data-page="medicinePage" class="nav-btn flex flex-col items-center justify-center text-gray-500">
+            <i class="fa fa-medkit"></i><span class="text-xs mt-1">我的用药</span>
+        </button>
+        <button data-page="visitPage" class="nav-btn flex flex-col items-center justify-center text-gray-500">
+            <i class="fa fa-calendar"></i><span class="text-xs mt-1">复诊续方</span>
+        </button>
+        <button data-page="calendarPage" class="nav-btn flex flex-col items-center justify-center text-gray-500">
+            <i class="fa fa-calendar-check-o"></i><span class="text-xs mt-1">用药日历</span>
+        </button>
+    </div>
+</footer>
+
+<!-- 弹窗 -->
+<div id="medicineModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-2xl p-5 w-[90%] max-w-sm">
+        <h3 class="text-center font-bold mb-3">添加药品</h3>
+        <form id="medicineForm" class="space-y-3">
+            <input name="name" placeholder="药品名称" class="w-full p-2 border rounded-lg" required>
+            <input name="dose" placeholder="服用剂量" class="w-full p-2 border rounded-lg" required>
+            <input name="time" type="time" class="w-full p-2 border rounded-lg" required>
+            <button type="submit" class="w-full bg-primary text-white py-2 rounded-lg">保存</button>
+            <button type="button" id="closeMedicineModal" class="w-full bg-gray-300 py-2 rounded-lg">取消</button>
+        </form>
+    </div>
+</div>
+
+<div id="visitModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-2xl p-5 w-[90%] max-w-sm">
+        <h3 class="text-center font-bold mb-3">添加复诊</h3>
+        <form id="visitForm" class="space-y-3">
+            <input name="date" type="date" class="w-full p-2 border rounded-lg" required>
+            <input name="hospital" placeholder="医院名称" class="w-full p-2 border rounded-lg" required>
+            <button type="submit" class="w-full bg-primary text-white py-2 rounded-lg">保存</button>
+            <button type="button" id="closeVisitModal" class="w-full bg-gray-300 py-2 rounded-lg">取消</button>
+        </form>
+    </div>
+</div>
+
+<div id="helpModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-2xl p-5 w-[90%] max-w-sm">
+        <h3 class="text-center font-bold mb-3">使用帮助</h3>
+        <p class="text-sm">• 首页查看今日用药与复诊<br>• 我的用药可添加与打卡<br>• 复诊续方记录到期时间<br>• 用药日历可查历史记录</p>
+        <button id="closeHelpModal" class="w-full bg-primary text-white py-2 rounded-lg mt-3">我知道了</button>
+    </div>
+</div>
+
+<script>
+    let medicines = JSON.parse(localStorage.getItem('medicines')) || [];
+    let visits = JSON.parse(localStorage.getItem('visits')) || [];
+    let records = JSON.parse(localStorage.getItem('records')) || [];
+
+    const pages = document.querySelectorAll('.page');
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const medicineModal = document.getElementById('medicineModal');
+    const visitModal = document.getElementById('visitModal');
+    const helpModal = document.getElementById('helpModal');
+
+    // 页面切换
+    navBtns.forEach(btn => {
+        btn.onclick = () => {
+            pages.forEach(p => p.classList.add('hidden'));
+            document.getElementById(btn.dataset.page).classList.remove('hidden');
+            navBtns.forEach(b => b.classList.replace('text-primary', 'text-gray-500'));
+            btn.classList.replace('text-gray-500', 'text-primary');
+        };
+    });
+
+    // 弹窗控制
+    document.getElementById('addMedicineBtn').onclick = () => medicineModal.classList.remove('hidden');
+    document.getElementById('closeMedicineModal').onclick = () => medicineModal.classList.add('hidden');
+    document.getElementById('addVisitBtn').onclick = () => visitModal.classList.remove('hidden');
+    document.getElementById('closeVisitModal').onclick = () => visitModal.classList.add('hidden');
+    document.getElementById('helpBtn').onclick = () => helpModal.classList.remove('hidden');
+    document.getElementById('closeHelpModal').onclick = () => helpModal.classList.add('hidden');
+
+    // 添加药品
+    document.getElementById('medicineForm').onsubmit = (e) => {
+        e.preventDefault();
+        const f = new FormData(e.target);
+        medicines.push({ id: Date.now(), name: f.get('name'), dose: f.get('dose'), time: f.get('time'), status: 0 });
+        localStorage.setItem('medicines', JSON.stringify(medicines));
+        e.target.reset();
+        medicineModal.classList.add('hidden');
+        renderAll();
+    };
+
+    // 添加复诊
+    document.getElementById('visitForm').onsubmit = (e) => {
+        e.preventDefault();
+        const f = new FormData(e.target);
+        visits.push({ id: Date.now(), date: f.get('date'), hospital: f.get('hospital') });
+        localStorage.setItem('visits', JSON.stringify(visits));
+        e.target.reset();
+        visitModal.classList.add('hidden');
+        renderAll();
+    };
+
+    // 用药打卡
+    window.takeMedicine = (id) => {
+        const med = medicines.find(m => m.id == id);
+        if (med) {
+            med.status = 1;
+            records.push({ date: new Date().toLocaleDateString(), time: new Date().toLocaleTimeString(), name: med.name, dose: med.dose });
+            localStorage.setItem('medicines', JSON.stringify(medicines));
+            localStorage.setItem('records', JSON.stringify(records));
+            renderAll();
+        }
+    };
+
+    // 删除
+    window.deleteMedicine = (id) => { medicines = medicines.filter(m => m.id != id); localStorage.setItem('medicines', JSON.stringify(medicines)); renderAll(); }
+    window.deleteVisit = (id) => { visits = visits.filter(v => v.id != id); localStorage.setItem('visits', JSON.stringify(visits)); renderAll(); }
+
+    // 查询记录
+    document.getElementById('checkRecordBtn').onclick = () => {
+        const date = new Date(document.getElementById('recordDate').value).toLocaleDateString();
+        const list = records.filter(r => r.date === date);
+        const dom = document.getElementById('recordResult');
+        dom.innerHTML = list.length ? list.map(i => `<div class="p-2 border-b"><b>${i.name}</b><br>${i.dose} • ${i.time}</div>`).join('') : '<p>当天无记录</p>';
+    };
+
+    // 渲染
+    function renderAll() {
+        document.getElementById('todayMedicineCount').innerText = medicines.length;
+        document.getElementById('visitCount').innerText = visits.length;
+
+        // 首页用药
+        const todayHtml = medicines.length ? medicines.map(m => `
+        <div class="flex justify-between items-center p-2 border-b">
+            <div><b>${m.name}</b><br>${m.dose} ${m.time}</div>
+            ${m.status == 0 ? `<button onclick="takeMedicine(${m.id})" class="bg-success text-white px-2 py-1 rounded text-xs">已服</button>` : '✅'}
+        </div>`).join('') : '<p class="text-gray-500 py-2">暂无用药</p>';
+        document.getElementById('todayMedicineList').innerHTML = todayHtml;
+
+        // 首页复诊
+        const visitHtml = visits.length ? visits.map(v => `
+        <div class="flex justify-between items-center p-2 border-b">
+            <div><b>${v.date}</b><br>${v.hospital}</div>
+            <button onclick="deleteVisit(${v.id})" class="bg-danger text-white px-2 py-1 rounded text-xs">删除</button>
+        </div>`).join('') : '<p class="text-gray-500 py-2">暂无复诊</p>';
+        document.getElementById('visitList').innerHTML = visitHtml;
+
+        // 我的用药
+        document.getElementById('medicineList').innerHTML = medicines.length ? medicines.map(m => `
+        <div class="bg-white rounded-2xl p-3 shadow mb-3">
+            <b>${m.name}</b><br>剂量：${m.dose}<br>时间：${m.time}
+            <div class="mt-2 flex gap-2">
+                ${m.status == 0 ? `<button onclick="takeMedicine(${m.id})" class="flex-1 bg-success text-white py-1 rounded-lg text-sm">打卡</button>` : ''}
+                <button onclick="deleteMedicine(${m.id})" class="flex-1 bg-danger text-white py-1 rounded-lg text-sm">删除</button>
+            </div>
+        </div>`).join('') : '<p class="text-gray-500">暂无药品</p>';
+
+        // 复诊列表
+        document.getElementById('visitRecordList').innerHTML = visits.length ? visits.map(v => `
+        <div class="bg-white rounded-2xl p-3 shadow mb-3">
+            复诊：${v.date}<br>医院：${v.hospital}
+            <button onclick="deleteVisit(${v.id})" class="w-full bg-danger text-white py-1 rounded-lg text-sm mt-2">删除</button>
+        </div>`).join('') : '<p class="text-gray-500">暂无记录</p>';
+    }
+
+    window.onload = renderAll;
+</script>
+</body>
+</html>
